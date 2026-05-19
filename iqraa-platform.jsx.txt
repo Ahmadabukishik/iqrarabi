@@ -1,0 +1,923 @@
+import { useState } from "react";
+
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1a1209;
+    --parchment: #fdf6e3;
+    --gold: #c9922a;
+    --gold-light: #e8b84b;
+    --teal: #2a7c6f;
+    --teal-light: #3aaf9f;
+    --rose: #b84040;
+    --sand: #f0e4c4;
+    --sand-dark: #ddd0a0;
+    --shadow: rgba(26,18,9,0.15);
+  }
+
+  body { font-family: 'Cairo', sans-serif; direction: rtl; background: var(--parchment); color: var(--ink); }
+
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  .logo {
+    font-family: 'Amiri', serif;
+    font-size: 1.8rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--gold-light); border-radius: 50%; }
+  .nav { display: flex; gap: 0.5rem; align-items: center; }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: #c8bfad;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active { color: var(--gold); background: rgba(201,146,42,0.12); }
+  .login-btn {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 0.5rem;
+  }
+  .login-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--ink) 0%, #2d1f0a 60%, #3a2810 100%);
+    padding: 4rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9922a' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 1;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201,146,42,0.2);
+    border: 1px solid rgba(201,146,42,0.4);
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--parchment);
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    color: #c8bfad;
+    font-size: 1.1rem;
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    line-height: 1.8;
+    position: relative;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.8rem 2rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(201,146,42,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,146,42,0.5); background: var(--gold-light); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--parchment);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    padding: 0.8rem 2rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* STATS */
+  .stats {
+    background: var(--sand);
+    border-bottom: 2px solid var(--sand-dark);
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .stat {
+    padding: 1.2rem 2.5rem;
+    text-align: center;
+    border-left: 1px solid var(--sand-dark);
+    flex: 1;
+    min-width: 150px;
+  }
+  .stat:last-child { border-left: none; }
+  .stat-num { font-size: 1.8rem; font-weight: 900; color: var(--teal); line-height: 1; }
+  .stat-label { font-size: 0.8rem; color: #6b5a3a; margin-top: 0.2rem; }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid var(--sand-dark); padding-bottom: 0; }
+  .tab {
+    background: none;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #8a7550;
+    cursor: pointer;
+    padding: 0.8rem 1.5rem;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab:hover { color: var(--teal); background: rgba(42,124,111,0.05); }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); background: rgba(42,124,111,0.08); }
+
+  /* LEVEL FILTER */
+  .level-filter { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .level-chip {
+    border: 1.5px solid var(--sand-dark);
+    background: var(--parchment);
+    color: #6b5a3a;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .level-chip:hover, .level-chip.active { background: var(--teal); border-color: var(--teal); color: white; }
+  .level-chip.beginner.active { background: #2a7c6f; border-color: #2a7c6f; }
+  .level-chip.medium.active { background: #c9922a; border-color: #c9922a; }
+  .level-chip.advanced.active { background: #b84040; border-color: #b84040; }
+
+  /* STORIES GRID */
+  .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .story-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: all 0.25s;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .story-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px var(--shadow); border-color: var(--gold-light); }
+  .story-thumb {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .story-thumb.beginner { background: linear-gradient(135deg, #e8f5f3, #c5e8e3); }
+  .story-thumb.medium { background: linear-gradient(135deg, #fef3e2, #fde0a0); }
+  .story-thumb.advanced { background: linear-gradient(135deg, #fde8e8, #f5c0c0); }
+  .story-level {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 10px;
+    color: white;
+  }
+  .story-level.beginner { background: var(--teal); }
+  .story-level.medium { background: var(--gold); color: var(--ink); }
+  .story-level.advanced { background: var(--rose); }
+  .story-body { padding: 1rem 1.2rem 1.2rem; }
+  .story-title { font-family: 'Amiri', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--ink); }
+  .story-desc { font-size: 0.83rem; color: #7a6a4a; line-height: 1.6; margin-bottom: 0.8rem; }
+  .story-meta { display: flex; justify-content: space-between; align-items: center; }
+  .story-words { font-size: 0.78rem; color: #9a8a6a; }
+  .story-questions { font-size: 0.78rem; color: var(--teal); font-weight: 600; }
+  .read-btn {
+    width: 100%;
+    margin-top: 0.8rem;
+    background: var(--ink);
+    color: var(--parchment);
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.6rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .read-btn:hover { background: var(--teal); }
+
+  /* STORY READER */
+  .reader { max-width: 720px; margin: 0 auto; }
+  .reader-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .back-btn {
+    background: var(--sand);
+    border: none;
+    color: var(--ink);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+  .back-btn:hover { background: var(--sand-dark); }
+  .reader-title { font-family: 'Amiri', serif; font-size: 1.8rem; color: var(--ink); }
+  .story-text-box {
+    background: white;
+    border: 1px solid var(--sand-dark);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+  .story-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.35rem;
+    line-height: 2.2;
+    color: var(--ink);
+    text-align: justify;
+  }
+  .questions-section { }
+  .questions-title { font-size: 1.1rem; font-weight: 700; color: var(--teal); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .question-card { background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; border: 1.5px solid var(--sand-dark); }
+  .question-text { font-weight: 600; margin-bottom: 0.8rem; color: var(--ink); font-size: 1rem; }
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .option {
+    background: var(--sand);
+    border: 1.5px solid var(--sand-dark);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    text-align: right;
+    transition: all 0.15s;
+  }
+  .option:hover { border-color: var(--teal); background: rgba(42,124,111,0.08); }
+  .option.correct { background: #e8f5f3; border-color: var(--teal); color: var(--teal); font-weight: 700; }
+  .option.wrong { background: #fde8e8; border-color: var(--rose); color: var(--rose); }
+  .submit-quiz {
+    background: var(--teal);
+    color: white;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.8rem 2.5rem;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: all 0.2s;
+    display: block;
+    width: 100%;
+  }
+  .submit-quiz:hover { background: #236657; }
+  .result-banner {
+    background: linear-gradient(135deg, var(--teal), #236657);
+    color: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  .result-score { font-size: 2.5rem; font-weight: 900; }
+  .result-msg { font-size: 1rem; margin-top: 0.3rem; opacity: 0.9; }
+
+  /* DASHBOARD */
+  .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+  .dash-card {
+    background: white;
+    border-radius: 14px;
+    padding: 1.4rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    border-right: 4px solid var(--teal);
+  }
+  .dash-card.gold { border-right-color: var(--gold); }
+  .dash-card.rose { border-right-color: var(--rose); }
+  .dash-card.purple { border-right-color: #7c5cbf; }
+  .dash-num { font-size: 2rem; font-weight: 900; color: var(--ink); }
+  .dash-label { font-size: 0.82rem; color: #8a7550; margin-top: 0.2rem; }
+  .dash-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+  .students-table { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px var(--shadow); }
+  .table-header { background: var(--ink); color: var(--parchment); display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding: 1rem 1.5rem; font-size: 0.85rem; font-weight: 700; }
+  .table-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--sand); font-size: 0.88rem; align-items: center; transition: background 0.15s; }
+  .table-row:hover { background: var(--sand); }
+  .progress-bar { background: var(--sand-dark); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--teal); }
+  .progress-fill.medium { background: var(--gold); }
+  .progress-fill.low { background: var(--rose); }
+  .download-btn {
+    background: var(--ink);
+    color: var(--parchment);
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+  .download-btn:hover { background: var(--teal); }
+
+  .section-title { font-family: 'Amiri', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
+
+  /* LOGIN MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,18,9,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal {
+    background: var(--parchment);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .modal-title { font-family: 'Amiri', serif; font-size: 1.8rem; color: var(--ink); margin-bottom: 0.3rem; }
+  .modal-sub { color: #8a7550; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .role-select { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; }
+  .role-btn {
+    flex: 1;
+    padding: 0.7rem;
+    border: 2px solid var(--sand-dark);
+    background: var(--parchment);
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.88rem;
+    color: #6b5a3a;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .role-btn:hover, .role-btn.active { border-color: var(--teal); background: rgba(42,124,111,0.1); color: var(--teal); font-weight: 700; }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #8a7550;
+  }
+  .modal { position: relative; }
+
+  /* AUTH MODAL EXTRAS */
+  .auth-modal { max-width: 440px; padding: 2rem 2.2rem 1.8rem; }
+  .auth-toggle {
+    display: flex;
+    background: var(--sand);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 1.4rem;
+    gap: 4px;
+  }
+  .auth-tab {
+    flex: 1;
+    border: none;
+    background: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #8a7550;
+    padding: 0.5rem;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .auth-tab.active { background: white; color: var(--teal); box-shadow: 0 1px 6px var(--shadow); }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-wrap .input-icon {
+    position: absolute;
+    right: 12px;
+    font-size: 0.95rem;
+    color: #9a8a6a;
+    pointer-events: none;
+    font-style: normal;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 0.65rem 2.2rem 0.65rem 2.5rem;
+    border: 1.5px solid var(--sand-dark);
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.92rem;
+    background: white;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+  .input-wrap input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,124,111,0.1); }
+  .eye-btn {
+    position: absolute;
+    left: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 2px;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+  .eye-btn:hover { opacity: 1; }
+
+  .field { margin-bottom: 0.9rem; }
+  .field label { display: flex; align-items: center; gap: 0.3rem; font-size: 0.83rem; font-weight: 700; margin-bottom: 0.35rem; color: #5a4a2a; }
+  .required { color: var(--rose); font-size: 0.85rem; }
+  .optional { color: #9a8a6a; font-size: 0.75rem; font-weight: 400; }
+  .field-error { font-size: 0.78rem; color: var(--rose); margin-top: 0.3rem; }
+  .field-ok { font-size: 0.78rem; color: var(--teal); margin-top: 0.3rem; font-weight: 600; }
+  .field-hint { font-size: 0.76rem; color: #9a8a6a; margin-top: 0.25rem; }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #8a7550;
+  }
+  .auth-switch button {
+    background: none;
+    border: none;
+    color: var(--teal);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0 2px;
+  }
+`;
+
+const STORIES = [
+  { id: 1, emoji: "🦁", title: "الأسد والفأر", level: "beginner", words: 120, questions: 4, desc: "قصة عن الأسد العظيم والفأر الصغير وكيف ساعده في الشدة." },
+  { id: 2, emoji: "🌙", title: "ليلة القمر", level: "beginner", words: 95, questions: 3, desc: "يرى الطفل القمر من نافذته ويسأل والدته عنه." },
+  { id: 3, emoji: "🌊", title: "الصياد الماهر", level: "medium", words: 210, questions: 5, desc: "صياد قديم يخرج كل صباح إلى البحر بحثاً عن الرزق." },
+  { id: 4, emoji: "🌳", title: "شجرة الزيتون", level: "medium", words: 185, questions: 5, desc: "جدة تحكي لحفيدتها قصة شجرة الزيتون العجوز في القرية." },
+  { id: 5, emoji: "🦅", title: "النسر والجبال", level: "advanced", words: 380, questions: 7, desc: "رحلة نسر صغير يبحث عن طريقه في السماء الواسعة." },
+  { id: 6, emoji: "📚", title: "مكتبة الجد", level: "advanced", words: 420, questions: 8, desc: "يكتشف يوسف مكتبة جده القديمة ويقع في حب القراءة." },
+  { id: 7, emoji: "🐝", title: "النحلة النشيطة", level: "beginner", words: 80, questions: 3, desc: "نحلة صغيرة تجمع الرحيق وتتعلم أهمية العمل الجماعي." },
+  { id: 8, emoji: "⭐", title: "نجوم السماء", level: "medium", words: 160, questions: 4, desc: "يحدق أحمد في السماء ويتعلم أسماء النجوم من أبيه." },
+  { id: 9, emoji: "🌺", title: "حديقة الأمل", level: "advanced", words: 350, questions: 6, desc: "فتاة تزرع حديقة في حي فقير وتحوّله إلى مكان جميل." },
+];
+
+const STORY_TEXT = {
+  1: `كان في الغابة أسدٌ كبيرٌ قوي. ذات يوم، كان الأسد نائماً تحت شجرة كبيرة. مرّ فأرٌ صغيرٌ بالقرب منه. استيقظ الأسد وأمسك الفأر بين يديه. قال الفأر: "أرجوك أطلق سراحي يا أسيد الغابة، وسأساعدك يوماً ما." ضحك الأسد وأطلقه. بعد أيام، وقع الأسد في شبكة الصيادين. جاء الفأر ونخت الحبال بأسنانه حتى حرّر الأسد. قال الأسد: "شكراً يا صديقي الصغير، لقد تعلمت أن المعروف لا يُنسى."`,
+};
+
+const QUESTIONS = {
+  1: [
+    { q: "أين كان الأسد نائماً؟", options: ["في الكهف", "تحت شجرة", "على الجبل", "في النهر"], answer: 1 },
+    { q: "ماذا وعد الفأر الأسد؟", options: ["أن يحضر له طعاماً", "أن يساعده يوماً ما", "أن يغني له", "أن يحرسه"], answer: 1 },
+    { q: "كيف وقع الأسد في المشكلة؟", options: ["سقط في النهر", "وقع في شبكة الصيادين", "ضاع في الغابة", "جرح رجله"], answer: 1 },
+    { q: "ما الدرس المستفاد من القصة؟", options: ["الكبير دائماً يساعد الصغير", "المعروف لا يُنسى", "الأسد أقوى الحيوانات", "الفأر ماكر"], answer: 1 },
+  ],
+};
+
+const STUDENTS = [
+  { name: "فاطمة الزهراء", grade: "الثاني", stories: 14, score: 88, progress: 88, status: "ممتاز" },
+  { name: "عبدالله محمد", grade: "الثاني", stories: 9, score: 72, progress: 72, status: "جيد" },
+  { name: "نور السلام", grade: "الثالث", stories: 18, score: 95, progress: 95, status: "ممتاز" },
+  { name: "يوسف خالد", grade: "الأول", stories: 5, score: 55, progress: 55, status: "يحتاج دعم" },
+  { name: "ريم علي", grade: "الثالث", stories: 16, score: 82, progress: 82, status: "جيد جداً" },
+  { name: "طارق أحمد", grade: "الأول", stories: 3, score: 40, progress: 40, status: "يحتاج دعم" },
+];
+
+const LEVEL_LABELS = { beginner: "مبتدئ", medium: "متوسط", advanced: "متقدم" };
+
+// ── AUTH MODAL ──────────────────────────────────────────────
+function AuthModal({ role, setRole, onLogin, onClose }) {
+  const [mode, setMode] = useState("login"); // "login" | "register"
+  const [form, setForm] = useState({ username: "", password: "", confirm: "", email: "", code: "" });
+  const [errors, setErrors] = useState({});
+  const [showPass, setShowPass] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: "" })); };
+
+  function validate() {
+    const e = {};
+    if (!form.username.trim()) e.username = "اسم المستخدم مطلوب";
+    else if (form.username.length < 3) e.username = "٣ أحرف على الأقل";
+    if (!form.password) e.password = "كلمة السر مطلوبة";
+    else if (form.password.length < 6) e.password = "٦ أحرف على الأقل";
+    if (mode === "register") {
+      if (form.password !== form.confirm) e.confirm = "كلمتا السر غير متطابقتين";
+      if (role === "student" && !form.code.trim()) e.code = "كود الفصل مطلوب";
+      if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "بريد إلكتروني غير صحيح";
+    }
+    return e;
+  }
+
+  function handleSubmit() {
+    const e = validate();
+    if (Object.keys(e).length) { setErrors(e); return; }
+    onLogin();
+  }
+
+  const ROLES = [
+    { id: "student", label: "طالب", icon: "👨‍🎓" },
+    { id: "teacher", label: "معلم", icon: "👩‍🏫" },
+    { id: "admin",   label: "مدير", icon: "🛡️" },
+  ];
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal auth-modal" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>✕</button>
+
+        {/* Mode toggle */}
+        <div className="auth-toggle">
+          <button className={`auth-tab ${mode === "login" ? "active" : ""}`} onClick={() => { setMode("login"); setErrors({}); }}>دخول</button>
+          <button className={`auth-tab ${mode === "register" ? "active" : ""}`} onClick={() => { setMode("register"); setErrors({}); }}>إنشاء حساب</button>
+        </div>
+
+        <div className="modal-title">{mode === "login" ? "أهلاً بعودتك 👋" : "حساب جديد ✨"}</div>
+        <div className="modal-sub">{mode === "login" ? "سجّل دخولك للمتابعة" : "أنشئ حسابك في دقيقة واحدة"}</div>
+
+        {/* Role selector */}
+        <div className="role-select">
+          {ROLES.map(r => (
+            <button key={r.id} className={`role-btn ${role === r.id ? "active" : ""}`} onClick={() => setRole(r.id)}>
+              <span>{r.icon}</span> {r.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Username */}
+        <div className="field">
+          <label>اسم المستخدم <span className="required">*</span></label>
+          <div className="input-wrap">
+            <span className="input-icon">@</span>
+            <input value={form.username} onChange={e => set("username", e.target.value)} placeholder="مثال: ahmad2025" autoComplete="username" />
+          </div>
+          {errors.username && <div className="field-error">⚠ {errors.username}</div>}
+        </div>
+
+        {/* Password */}
+        <div className="field">
+          <label>كلمة السر <span className="required">*</span></label>
+          <div className="input-wrap">
+            <span className="input-icon">🔑</span>
+            <input type={showPass ? "text" : "password"} value={form.password} onChange={e => set("password", e.target.value)} placeholder="••••••••" autoComplete={mode === "register" ? "new-password" : "current-password"} />
+            <button className="eye-btn" onClick={() => setShowPass(p => !p)}>{showPass ? "🙈" : "👁"}</button>
+          </div>
+          {errors.password && <div className="field-error">⚠ {errors.password}</div>}
+        </div>
+
+        {/* Register-only fields */}
+        {mode === "register" && <>
+          {/* Confirm password */}
+          <div className="field">
+            <label>إعادة كلمة السر <span className="required">*</span></label>
+            <div className="input-wrap">
+              <span className="input-icon">🔒</span>
+              <input type={showConfirm ? "text" : "password"} value={form.confirm} onChange={e => set("confirm", e.target.value)} placeholder="••••••••" autoComplete="new-password" />
+              <button className="eye-btn" onClick={() => setShowConfirm(p => !p)}>{showConfirm ? "🙈" : "👁"}</button>
+            </div>
+            {errors.confirm && <div className="field-error">⚠ {errors.confirm}</div>}
+            {!errors.confirm && form.confirm && form.confirm === form.password && (
+              <div className="field-ok">✓ كلمتا السر متطابقتان</div>
+            )}
+          </div>
+
+          {/* Student class code */}
+          {role === "student" && (
+            <div className="field">
+              <label>كود الفصل <span className="required">*</span></label>
+              <div className="input-wrap">
+                <span className="input-icon">#</span>
+                <input value={form.code} onChange={e => set("code", e.target.value.toUpperCase())} placeholder="مثال: CLS-2024-A" maxLength={12} style={{ letterSpacing: "2px", fontWeight: 700 }} />
+              </div>
+              {errors.code && <div className="field-error">⚠ {errors.code}</div>}
+              <div className="field-hint">يعطيك المعلم هذا الكود للانضمام لفصله</div>
+            </div>
+          )}
+
+          {/* Optional email */}
+          <div className="field">
+            <label>البريد الإلكتروني <span className="optional">(اختياري - لاسترداد الحساب)</span></label>
+            <div className="input-wrap">
+              <span className="input-icon">✉</span>
+              <input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="example@email.com" autoComplete="email" />
+            </div>
+            {errors.email && <div className="field-error">⚠ {errors.email}</div>}
+          </div>
+        </>}
+
+        <button className="submit-quiz" onClick={handleSubmit}>
+          {mode === "login" ? "دخول ←" : "إنشاء الحساب ←"}
+        </button>
+
+        <div className="auth-switch">
+          {mode === "login" ? (
+            <>ليس لديك حساب؟ <button onClick={() => { setMode("register"); setErrors({}); }}>أنشئ حساباً</button></>
+          ) : (
+            <>لديك حساب بالفعل؟ <button onClick={() => { setMode("login"); setErrors({}); }}>سجّل دخولك</button></>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [tab, setTab] = useState("stories");
+  const [levelFilter, setLevelFilter] = useState("all");
+  const [selectedStory, setSelectedStory] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [role, setRole] = useState("student");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(null);
+
+  const filtered = levelFilter === "all" ? STORIES : STORIES.filter(s => s.level === levelFilter);
+
+  const score = submitted
+    ? Object.entries(answers).filter(([qi, ai]) => QUESTIONS[selectedStory?.id]?.[+qi]?.answer === ai).length
+    : 0;
+
+  function handleLogin() {
+    setLoggedIn(true);
+    setUserRole(role);
+    setShowLogin(false);
+    if (role === "teacher") setTab("dashboard");
+    else setTab("stories");
+  }
+
+  return (
+    <>
+      <style>{styles}</style>
+      <div className="app">
+        {/* HEADER */}
+        <header className="header">
+          <div className="logo">
+            <div className="logo-dot" />
+            إقرأ
+          </div>
+          <nav className="nav">
+            <button className={`nav-btn ${tab === "stories" ? "active" : ""}`} onClick={() => setTab("stories")}>القصص</button>
+            {loggedIn && userRole === "teacher" && (
+              <button className={`nav-btn ${tab === "dashboard" ? "active" : ""}`} onClick={() => { setTab("dashboard"); setSelectedStory(null); }}>لوحة المعلم</button>
+            )}
+            {loggedIn ? (
+              <button className="login-btn" onClick={() => { setLoggedIn(false); setUserRole(null); setTab("stories"); }}>
+                خروج
+              </button>
+            ) : (
+              <button className="login-btn" onClick={() => setShowLogin(true)}>دخول</button>
+            )}
+          </nav>
+        </header>
+
+        {/* HERO */}
+        {!selectedStory && tab === "stories" && (
+          <>
+            <div className="hero">
+              <div className="hero-badge">🌟 منصة تعليم القراءة العربية</div>
+              <h1>اقرأ، تعلّم، <span>تقدّم</span></h1>
+              <p>منصة تفاعلية لتعليم القراءة العربية لجميع المستويات، مع قصص شيّقة وأسئلة ذكية وتغذية راجعة للمعلمين.</p>
+              <div className="hero-btns">
+                <button className="btn-primary" onClick={() => { setShowLogin(true); setRole("student"); }}>ابدأ القراءة مجاناً</button>
+                <button className="btn-secondary" onClick={() => { setShowLogin(true); setRole("teacher"); }}>دخول المعلم</button>
+              </div>
+            </div>
+            <div className="stats">
+              <div className="stat"><div className="stat-num">25+</div><div className="stat-label">قصة تفاعلية</div></div>
+              <div className="stat"><div className="stat-num">3</div><div className="stat-label">مستويات تعليمية</div></div>
+              <div className="stat"><div className="stat-num">120+</div><div className="stat-label">سؤال وتمرين</div></div>
+              <div className="stat"><div className="stat-num">100%</div><div className="stat-label">مجاني للطلاب</div></div>
+            </div>
+          </>
+        )}
+
+        {/* MAIN */}
+        <main className="main">
+          {/* TABS */}
+          {!selectedStory && (
+            <div className="tabs">
+              <button className={`tab ${tab === "stories" ? "active" : ""}`} onClick={() => setTab("stories")}>📖 مكتبة القصص</button>
+              {loggedIn && userRole === "teacher" && (
+                <button className={`tab ${tab === "dashboard" ? "active" : ""}`} onClick={() => setTab("dashboard")}>📊 لوحة المتابعة</button>
+              )}
+            </div>
+          )}
+
+          {/* STORIES TAB */}
+          {tab === "stories" && !selectedStory && (
+            <>
+              <div className="level-filter">
+                <button className={`level-chip ${levelFilter === "all" ? "active" : ""}`} onClick={() => setLevelFilter("all")}>الكل</button>
+                <button className={`level-chip beginner ${levelFilter === "beginner" ? "active" : ""}`} onClick={() => setLevelFilter("beginner")}>🟢 مبتدئ</button>
+                <button className={`level-chip medium ${levelFilter === "medium" ? "active" : ""}`} onClick={() => setLevelFilter("medium")}>🟡 متوسط</button>
+                <button className={`level-chip advanced ${levelFilter === "advanced" ? "active" : ""}`} onClick={() => setLevelFilter("advanced")}>🔴 متقدم</button>
+              </div>
+              <div className="stories-grid">
+                {filtered.map(s => (
+                  <div key={s.id} className="story-card" onClick={() => { setSelectedStory(s); setAnswers({}); setSubmitted(false); }}>
+                    <div className={`story-thumb ${s.level}`}>
+                      <span>{s.emoji}</span>
+                      <span className={`story-level ${s.level}`}>{LEVEL_LABELS[s.level]}</span>
+                    </div>
+                    <div className="story-body">
+                      <div className="story-title">{s.title}</div>
+                      <div className="story-desc">{s.desc}</div>
+                      <div className="story-meta">
+                        <span className="story-words">📝 {s.words} كلمة</span>
+                        <span className="story-questions">❓ {s.questions} أسئلة</span>
+                      </div>
+                      <button className="read-btn">اقرأ القصة ←</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* STORY READER */}
+          {tab === "stories" && selectedStory && (
+            <div className="reader">
+              <div className="reader-header">
+                <button className="back-btn" onClick={() => setSelectedStory(null)}>← رجوع</button>
+                <div className="reader-title">{selectedStory.emoji} {selectedStory.title}</div>
+              </div>
+              <div className="story-text-box">
+                <div className="story-text">
+                  {STORY_TEXT[selectedStory.id] || `هذه قصة "${selectedStory.title}". سيتم إضافة النص الكامل عند إطلاق الموقع. القصة مناسبة لمستوى ${LEVEL_LABELS[selectedStory.level]} وتحتوي على ${selectedStory.words} كلمة. يمكن تسجيل الدخول لقراءة القصة كاملةً والإجابة على أسئلتها.`}
+                </div>
+              </div>
+              {QUESTIONS[selectedStory.id] && (
+                <div className="questions-section">
+                  <div className="questions-title">💡 أسئلة الفهم والاستيعاب</div>
+                  {QUESTIONS[selectedStory.id].map((q, qi) => (
+                    <div key={qi} className="question-card">
+                      <div className="question-text">{qi + 1}. {q.q}</div>
+                      <div className="options">
+                        {q.options.map((opt, oi) => (
+                          <button
+                            key={oi}
+                            className={`option${submitted ? (oi === q.answer ? " correct" : answers[qi] === oi ? " wrong" : "") : answers[qi] === oi ? " active" : ""}`}
+                            onClick={() => !submitted && setAnswers(a => ({ ...a, [qi]: oi }))}
+                            style={answers[qi] === oi && !submitted ? { borderColor: "var(--teal)", background: "rgba(42,124,111,0.08)" } : {}}
+                          >{opt}</button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  {!submitted ? (
+                    <button className="submit-quiz" onClick={() => setSubmitted(true)}>✅ إرسال الإجابات</button>
+                  ) : (
+                    <div className="result-banner">
+                      <div className="result-score">{score} / {QUESTIONS[selectedStory.id].length}</div>
+                      <div className="result-msg">{score === QUESTIONS[selectedStory.id].length ? "🎉 ممتاز! أجبت على جميع الأسئلة بشكل صحيح!" : score >= QUESTIONS[selectedStory.id].length / 2 ? "👍 جيد! استمر في التحسن." : "💪 حاول مرة أخرى، أنت تستطيع!"}</div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TEACHER DASHBOARD */}
+          {tab === "dashboard" && loggedIn && userRole === "teacher" && (
+            <>
+              <div className="section-title">📊 لوحة متابعة الطلاب</div>
+              <div className="dashboard-grid">
+                <div className="dash-card"><div className="dash-icon">👨‍🎓</div><div className="dash-num">6</div><div className="dash-label">إجمالي الطلاب</div></div>
+                <div className="dash-card gold"><div className="dash-icon">📖</div><div className="dash-num">65</div><div className="dash-label">قصص قُرئت هذا الأسبوع</div></div>
+                <div className="dash-card rose"><div className="dash-icon">⚠️</div><div className="dash-num">2</div><div className="dash-label">طلاب يحتاجون دعماً</div></div>
+                <div className="dash-card purple"><div className="dash-icon">⭐</div><div className="dash-num">76%</div><div className="dash-label">متوسط درجات الفصل</div></div>
+              </div>
+              <div className="section-title" style={{ marginTop: "1.5rem" }}>📋 تفاصيل الطلاب</div>
+              <div className="students-table">
+                <div className="table-header">
+                  <span>اسم الطالب</span>
+                  <span>الصف</span>
+                  <span>القصص</span>
+                  <span>التقدم</span>
+                  <span>الحالة</span>
+                </div>
+                {STUDENTS.map((s, i) => (
+                  <div key={i} className="table-row">
+                    <span style={{ fontWeight: 700 }}>👤 {s.name}</span>
+                    <span>{s.grade}</span>
+                    <span>{s.stories} قصة</span>
+                    <div>
+                      <div style={{ fontSize: "0.78rem", marginBottom: "3px", color: "#6b5a3a" }}>{s.score}%</div>
+                      <div className="progress-bar" style={{ width: "80px" }}>
+                        <div className={`progress-fill ${s.score >= 80 ? "" : s.score >= 60 ? "medium" : "low"}`} style={{ width: `${s.progress}%` }} />
+                      </div>
+                    </div>
+                    <span style={{ color: s.status === "يحتاج دعم" ? "var(--rose)" : s.status === "ممتاز" ? "var(--teal)" : "var(--gold)", fontWeight: 700, fontSize: "0.82rem" }}>{s.status}</span>
+                  </div>
+                ))}
+              </div>
+              <button className="download-btn" onClick={() => alert("سيتم تنزيل ملف Excel بتقارير الطلاب!")}>
+                ⬇️ تنزيل تقرير Excel
+              </button>
+            </>
+          )}
+
+          {tab === "dashboard" && !loggedIn && (
+            <div style={{ textAlign: "center", padding: "4rem 1rem" }}>
+              <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🔒</div>
+              <div style={{ fontFamily: "Amiri", fontSize: "1.4rem", marginBottom: "0.5rem" }}>هذه الصفحة للمعلمين فقط</div>
+              <div style={{ color: "#8a7550", marginBottom: "1.5rem" }}>يرجى تسجيل الدخول كمعلم للوصول إلى لوحة المتابعة.</div>
+              <button className="btn-primary" onClick={() => { setRole("teacher"); setShowLogin(true); }}>دخول المعلم</button>
+            </div>
+          )}
+        </main>
+
+        {/* AUTH MODAL */}
+        {showLogin && (
+          <AuthModal
+            role={role} setRole={setRole}
+            onLogin={handleLogin}
+            onClose={() => setShowLogin(false)}
+          />
+        )}
+      </div>
+    </>
+  );
+}
