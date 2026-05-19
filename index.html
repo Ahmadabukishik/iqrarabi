@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>إقرأ - منصة تعليم القراءة العربية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1209;--parchment:#fdf6e3;--gold:#c9922a;--gold-light:#e8b84b;
+  --teal:#2a7c6f;--rose:#b84040;--sand:#f0e4c4;--sand-dark:#ddd0a0;
+  --shadow:rgba(26,18,9,0.15)
+}
+body{font-family:'Cairo',sans-serif;direction:rtl;background:var(--parchment);color:var(--ink)}
+button{cursor:pointer;font-family:'Cairo',sans-serif}
+input{font-family:'Cairo',sans-serif;direction:rtl}
+
+/* HEADER */
+.header{background:var(--ink);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.4)}
+.logo{font-family:'Amiri',serif;font-size:1.7rem;color:var(--gold);display:flex;align-items:center;gap:.5rem}
+.logo-dot{width:7px;height:7px;background:var(--gold-light);border-radius:50%}
+.nav{display:flex;gap:.4rem;align-items:center}
+.nav-btn{background:none;border:none;color:#c8bfad;font-size:.88rem;padding:.35rem .7rem;border-radius:6px;transition:all .2s}
+.nav-btn:hover,.nav-btn.active{color:var(--gold);background:rgba(201,146,42,.12)}
+.login-btn{background:var(--gold);color:var(--ink);border:none;font-weight:700;font-size:.88rem;padding:.35rem 1rem;border-radius:20px;transition:all .2s}
+.login-btn:hover{background:var(--gold-light)}
+.user-info{color:#c8bfad;font-size:.82rem;display:flex;align-items:center;gap:.5rem}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--ink) 0%,#2d1f0a 60%,#3a2810 100%);padding:3.5rem 1.5rem 4rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(201,146,42,.06) 1px,transparent 1px);background-size:30px 30px}
+.hero-badge{display:inline-block;background:rgba(201,146,42,.2);border:1px solid rgba(201,146,42,.4);color:var(--gold-light);font-size:.78rem;padding:.25rem .9rem;border-radius:20px;margin-bottom:1.2rem}
+.hero h1{font-family:'Amiri',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--parchment);line-height:1.3;margin-bottom:.8rem;position:relative}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#c8bfad;font-size:1rem;max-width:520px;margin:0 auto 1.8rem;line-height:1.8;position:relative}
+.hero-btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;position:relative}
+.btn-primary{background:var(--gold);color:var(--ink);border:none;font-weight:700;font-size:.95rem;padding:.7rem 1.8rem;border-radius:30px;transition:all .25s;box-shadow:0 4px 20px rgba(201,146,42,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(201,146,42,.5);background:var(--gold-light)}
+.btn-secondary{background:transparent;color:var(--parchment);border:1.5px solid rgba(255,255,255,.3);font-size:.95rem;padding:.7rem 1.8rem;border-radius:30px;transition:all .25s}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+
+/* STATS */
+.stats{background:var(--sand);border-bottom:2px solid var(--sand-dark);display:flex;justify-content:center;flex-wrap:wrap}
+.stat{padding:1rem 2rem;text-align:center;border-left:1px solid var(--sand-dark);flex:1;min-width:130px}
+.stat:last-child{border-left:none}
+.stat-num{font-size:1.6rem;font-weight:900;color:var(--teal)}
+.stat-label{font-size:.78rem;color:#6b5a3a;margin-top:.1rem}
+
+/* MAIN */
+.main{flex:1;padding:1.5rem;max-width:1100px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+
+/* TABS */
+.tabs{display:flex;gap:.4rem;margin-bottom:1.8rem;border-bottom:2px solid var(--sand-dark)}
+.tab{background:none;border:none;font-size:.9rem;font-weight:600;color:#8a7550;padding:.7rem 1.2rem;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--teal);background:rgba(42,124,111,.05)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);background:rgba(42,124,111,.08)}
+
+/* LEVEL FILTER */
+.level-filter{display:flex;gap:.5rem;margin-bottom:1.3rem;flex-wrap:wrap}
+.level-chip{border:1.5px solid var(--sand-dark);background:var(--parchment);color:#6b5a3a;font-size:.8rem;font-weight:600;padding:.28rem .9rem;border-radius:20px;transition:all .2s}
+.level-chip:hover,.level-chip.active{background:var(--teal);border-color:var(--teal);color:white}
+.level-chip.gold.active{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.level-chip.rose.active{background:var(--rose);border-color:var(--rose)}
+
+/* STORIES GRID */
+.stories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem}
+.story-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px var(--shadow);transition:all .25s;border:1.5px solid transparent}
+.story-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px var(--shadow);border-color:var(--gold-light)}
+.story-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative}
+.story-thumb.beginner{background:linear-gradient(135deg,#e8f5f3,#c5e8e3)}
+.story-thumb.medium{background:linear-gradient(135deg,#fef3e2,#fde0a0)}
+.story-thumb.advanced{background:linear-gradient(135deg,#fde8e8,#f5c0c0)}
+.story-badge{position:absolute;top:8px;right:8px;font-size:.7rem;font-weight:700;padding:.18rem .55rem;border-radius:10px;color:white}
+.story-badge.beginner{background:var(--teal)}
+.story-badge.medium{background:var(--gold);color:var(--ink)}
+.story-badge.advanced{background:var(--rose)}
+.story-body{padding:.9rem 1.1rem 1.1rem}
+.story-title{font-family:'Amiri',serif;font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+.story-desc{font-size:.8rem;color:#7a6a4a;line-height:1.55;margin-bottom:.7rem}
+.story-meta{display:flex;justify-content:space-between}
+.story-words{font-size:.75rem;color:#9a8a6a}
+.story-qs{font-size:.75rem;color:var(--teal);font-weight:600}
+.read-btn{width:100%;margin-top:.7rem;background:var(--ink);color:var(--parchment);border:none;font-weight:600;font-size:.85rem;padding:.55rem;border-radius:9px;transition:all .2s}
+.read-btn:hover{background:var(--teal)}
+
+/* READER */
+.reader{max-width:700px;margin:0 auto}
+.reader-header{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem}
+.back-btn{background:var(--sand);border:none;font-weight:600;padding:.45rem 1.1rem;border-radius:20px;font-size:.88rem;transition:all .2s}
+.back-btn:hover{background:var(--sand-dark)}
+.reader-title{font-family:'Amiri',serif;font-size:1.6rem}
+.story-box{background:white;border:1px solid var(--sand-dark);border-radius:14px;padding:1.8rem 2.2rem;margin-bottom:1.5rem;box-shadow:0 2px 12px var(--shadow)}
+.story-text{font-family:'Amiri',serif;font-size:1.28rem;line-height:2.1;text-align:justify}
+.qs-title{font-size:1rem;font-weight:700;color:var(--teal);margin-bottom:.9rem}
+.q-card{background:white;border-radius:11px;padding:1.1rem;margin-bottom:.9rem;border:1.5px solid var(--sand-dark)}
+.q-text{font-weight:600;margin-bottom:.7rem;font-size:.95rem}
+.options{display:flex;flex-direction:column;gap:.4rem}
+.opt{background:var(--sand);border:1.5px solid var(--sand-dark);border-radius:8px;padding:.55rem .9rem;font-size:.88rem;text-align:right;transition:all .15s}
+.opt:hover{border-color:var(--teal);background:rgba(42,124,111,.08)}
+.opt.selected{border-color:var(--teal);background:rgba(42,124,111,.1)}
+.opt.correct{background:#e8f5f3;border-color:var(--teal);color:var(--teal);font-weight:700}
+.opt.wrong{background:#fde8e8;border-color:var(--rose);color:var(--rose)}
+.submit-btn{width:100%;background:var(--teal);color:white;border:none;font-weight:700;font-size:.95rem;padding:.75rem;border-radius:28px;margin-top:.9rem;transition:all .2s}
+.submit-btn:hover{background:#236657}
+.result-box{background:linear-gradient(135deg,var(--teal),#236657);color:white;border-radius:14px;padding:1.4rem;text-align:center;margin-top:1.2rem}
+.result-score{font-size:2.2rem;font-weight:900}
+.result-msg{font-size:.95rem;margin-top:.3rem;opacity:.9}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1.8rem}
+.dash-card{background:white;border-radius:12px;padding:1.2rem;box-shadow:0 2px 12px var(--shadow);border-right:4px solid var(--teal)}
+.dash-card.gold{border-right-color:var(--gold)}
+.dash-card.rose{border-right-color:var(--rose)}
+.dash-card.purple{border-right-color:#7c5cbf}
+.dash-icon{font-size:1.4rem;margin-bottom:.4rem}
+.dash-num{font-size:1.9rem;font-weight:900}
+.dash-label{font-size:.78rem;color:#8a7550;margin-top:.15rem}
+.section-title{font-family:'Amiri',serif;font-size:1.3rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.students-table{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px var(--shadow);overflow-x:auto}
+.t-head{background:var(--ink);color:var(--parchment);display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 1fr;padding:.9rem 1.2rem;font-size:.82rem;font-weight:700;min-width:500px}
+.t-row{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 1fr;padding:.8rem 1.2rem;border-bottom:1px solid var(--sand);font-size:.85rem;align-items:center;transition:background .15s;min-width:500px}
+.t-row:hover{background:var(--sand)}
+.prog-bar{background:var(--sand-dark);border-radius:4px;height:5px;width:70px;overflow:hidden;margin-top:3px}
+.prog-fill{height:100%;border-radius:4px;background:var(--teal)}
+.prog-fill.mid{background:var(--gold)}
+.prog-fill.low{background:var(--rose)}
+.dl-btn{background:var(--ink);color:var(--parchment);border:none;font-weight:600;font-size:.85rem;padding:.55rem 1.2rem;border-radius:20px;display:inline-flex;align-items:center;gap:.4rem;margin-top:.9rem;transition:all .2s}
+.dl-btn:hover{background:var(--teal)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(26,18,9,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--parchment);border-radius:18px;padding:1.8rem 2rem 1.6rem;width:100%;max-width:420px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4);max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:.9rem;left:1rem;background:none;border:none;font-size:1.3rem;color:#8a7550}
+.auth-toggle{display:flex;background:var(--sand);border-radius:11px;padding:3px;margin-bottom:1.2rem;gap:3px}
+.a-tab{flex:1;border:none;background:none;font-size:.88rem;font-weight:600;color:#8a7550;padding:.45rem;border-radius:9px;transition:all .2s}
+.a-tab.active{background:white;color:var(--teal);box-shadow:0 1px 6px var(--shadow)}
+.modal-title{font-family:'Amiri',serif;font-size:1.6rem;margin-bottom:.2rem}
+.modal-sub{color:#8a7550;font-size:.85rem;margin-bottom:1.1rem}
+.role-select{display:flex;gap:.6rem;margin-bottom:1.1rem}
+.role-btn{flex:1;padding:.6rem .3rem;border:2px solid var(--sand-dark);background:var(--parchment);border-radius:9px;font-size:.82rem;color:#6b5a3a;transition:all .2s;text-align:center}
+.role-btn:hover,.role-btn.active{border-color:var(--teal);background:rgba(42,124,111,.1);color:var(--teal);font-weight:700}
+.field{margin-bottom:.8rem}
+.field label{display:flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:700;margin-bottom:.3rem;color:#5a4a2a}
+.req{color:var(--rose);font-size:.82rem}
+.opt-label{color:#9a8a6a;font-size:.72rem;font-weight:400}
+.inp-wrap{position:relative;display:flex;align-items:center}
+.inp-icon{position:absolute;right:11px;font-size:.88rem;color:#9a8a6a;pointer-events:none;font-style:normal;font-weight:700}
+.inp-wrap input{width:100%;padding:.62rem 2rem .62rem 2.4rem;border:1.5px solid var(--sand-dark);border-radius:9px;font-size:.9rem;background:white;color:var(--ink);outline:none;transition:border-color .2s}
+.inp-wrap input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,124,111,.1)}
+.eye{position:absolute;left:9px;background:none;border:none;font-size:.88rem;opacity:.6;transition:opacity .15s;padding:2px}
+.eye:hover{opacity:1}
+.f-err{font-size:.75rem;color:var(--rose);margin-top:.25rem}
+.f-ok{font-size:.75rem;color:var(--teal);margin-top:.25rem;font-weight:600}
+.f-hint{font-size:.73rem;color:#9a8a6a;margin-top:.2rem}
+.auth-switch{text-align:center;margin-top:.9rem;font-size:.82rem;color:#8a7550}
+.auth-switch button{background:none;border:none;color:var(--teal);font-weight:700;font-size:.82rem;text-decoration:underline;padding:0 2px}
+.form-submit{width:100%;background:var(--teal);color:white;border:none;font-weight:700;font-size:.95rem;padding:.72rem;border-radius:26px;margin-top:.5rem;transition:all .2s}
+.form-submit:hover{background:#236657}
+
+/* LOCKED PAGE */
+.locked{text-align:center;padding:4rem 1rem}
+.locked-icon{font-size:3rem;margin-bottom:1rem}
+.locked-title{font-family:'Amiri',serif;font-size:1.4rem;margin-bottom:.5rem}
+.locked-sub{color:#8a7550;margin-bottom:1.5rem;font-size:.9rem}
+
+@media(max-width:600px){
+  .hero{padding:2.5rem 1rem 3rem}
+  .t-head,.t-row{font-size:.75rem;padding:.7rem .8rem}
+  .modal{padding:1.4rem 1.3rem}
+  .hero-btns{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo"><div class="logo-dot"></div>إقرأ</div>
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-stories" onclick="showTab('stories')">القصص</button>
+    <button class="nav-btn" id="nav-dashboard" onclick="showTab('dashboard')" style="display:none">لوحة المعلم</button>
+    <span class="user-info" id="user-info" style="display:none"></span>
+    <button class="login-btn" id="auth-btn" onclick="openModal()">دخول</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div id="hero-section">
+  <div class="hero">
+    <div class="hero-badge">🌟 منصة تعليم القراءة العربية</div>
+    <h1>اقرأ، تعلّم، <span>تقدّم</span></h1>
+    <p>منصة تفاعلية لتعليم القراءة العربية لجميع المستويات، مع قصص شيّقة وأسئلة ذكية وتغذية راجعة للمعلمين.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal('student')">ابدأ القراءة مجاناً</button>
+      <button class="btn-secondary" onclick="openModal('teacher')">دخول المعلم</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">25+</div><div class="stat-label">قصة تفاعلية</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">مستويات تعليمية</div></div>
+    <div class="stat"><div class="stat-num">120+</div><div class="stat-label">سؤال وتمرين</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">مجاني للطلاب</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs-bar">
+    <button class="tab active" onclick="showTab('stories')">📖 مكتبة القصص</button>
+    <button class="tab" id="tab-dashboard" onclick="showTab('dashboard')" style="display:none">📊 لوحة المتابعة</button>
+  </div>
+
+  <!-- STORIES PAGE -->
+  <div class="page active" id="page-stories">
+    <div class="level-filter">
+      <button class="level-chip active" onclick="filterLevel('all',this)">الكل</button>
+      <button class="level-chip" onclick="filterLevel('beginner',this)">🟢 مبتدئ</button>
+      <button class="level-chip gold" onclick="filterLevel('medium',this)">🟡 متوسط</button>
+      <button class="level-chip rose" onclick="filterLevel('advanced',this)">🔴 متقدم</button>
+    </div>
+    <div class="stories-grid" id="stories-grid"></div>
+  </div>
+
+  <!-- READER PAGE -->
+  <div class="page" id="page-reader">
+    <div class="reader">
+      <div class="reader-header">
+        <button class="back-btn" onclick="showTab('stories')">← رجوع</button>
+        <div class="reader-title" id="reader-title"></div>
+      </div>
+      <div class="story-box"><div class="story-text" id="reader-text"></div></div>
+      <div id="quiz-section"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page" id="page-dashboard">
+    <div id="dash-content"></div>
+  </div>
+
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="auth-toggle">
+      <button class="a-tab active" id="atab-login" onclick="setMode('login')">دخول</button>
+      <button class="a-tab" id="atab-register" onclick="setMode('register')">إنشاء حساب</button>
+    </div>
+    <div class="modal-title" id="modal-title">أهلاً بعودتك 👋</div>
+    <div class="modal-sub" id="modal-sub">سجّل دخولك للمتابعة</div>
+    <div class="role-select">
+      <button class="role-btn active" id="role-student" onclick="setRole('student')">👨‍🎓 طالب</button>
+      <button class="role-btn" id="role-teacher" onclick="setRole('teacher')">👩‍🏫 معلم</button>
+      <button class="role-btn" id="role-admin" onclick="setRole('admin')">🛡️ مدير</button>
+    </div>
+
+    <!-- username -->
+    <div class="field">
+      <label>اسم المستخدم <span class="req">*</span></label>
+      <div class="inp-wrap"><span class="inp-icon">@</span><input id="f-username" placeholder="مثال: ahmad2025" oninput="clearErr('username')"/></div>
+      <div class="f-err" id="err-username"></div>
+    </div>
+
+    <!-- password -->
+    <div class="field">
+      <label>كلمة السر <span class="req">*</span></label>
+      <div class="inp-wrap">
+        <span class="inp-icon">🔑</span>
+        <input id="f-password" type="password" placeholder="••••••••" oninput="clearErr('password')"/>
+        <button class="eye" onclick="togglePass('f-password',this)">👁</button>
+      </div>
+      <div class="f-err" id="err-password"></div>
+    </div>
+
+    <!-- confirm (register only) -->
+    <div class="field" id="field-confirm" style="display:none">
+      <label>إعادة كلمة السر <span class="req">*</span></label>
+      <div class="inp-wrap">
+        <span class="inp-icon">🔒</span>
+        <input id="f-confirm" type="password" placeholder="••••••••" oninput="checkConfirm()"/>
+        <button class="eye" onclick="togglePass('f-confirm',this)">👁</button>
+      </div>
+      <div class="f-err" id="err-confirm"></div>
+      <div class="f-ok" id="ok-confirm" style="display:none">✓ كلمتا السر متطابقتان</div>
+    </div>
+
+    <!-- class code (student + register only) -->
+    <div class="field" id="field-code" style="display:none">
+      <label>كود الفصل <span class="req">*</span></label>
+      <div class="inp-wrap">
+        <span class="inp-icon">#</span>
+        <input id="f-code" placeholder="مثال: CLS-2024-A" maxlength="12" oninput="this.value=this.value.toUpperCase();clearErr('code')" style="letter-spacing:2px;font-weight:700"/>
+      </div>
+      <div class="f-err" id="err-code"></div>
+      <div class="f-hint">يعطيك المعلم هذا الكود للانضمام لفصله</div>
+    </div>
+
+    <!-- email (register only, optional) -->
+    <div class="field" id="field-email" style="display:none">
+      <label>البريد الإلكتروني <span class="opt-label">(اختياري - لاسترداد الحساب)</span></label>
+      <div class="inp-wrap">
+        <span class="inp-icon">✉</span>
+        <input id="f-email" type="email" placeholder="example@email.com" oninput="clearErr('email')"/>
+      </div>
+      <div class="f-err" id="err-email"></div>
+    </div>
+
+    <button class="form-submit" id="submit-btn" onclick="handleSubmit()">دخول ←</button>
+    <div class="auth-switch" id="auth-switch">
+      ليس لديك حساب؟ <button onclick="setMode('register')">أنشئ حساباً</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────
+const STORIES = [
+  {id:1,emoji:"🦁",title:"الأسد والفأر",level:"beginner",words:120,qs:4,desc:"قصة عن الأسد العظيم والفأر الصغير وكيف ساعده في الشدة."},
+  {id:2,emoji:"🌙",title:"ليلة القمر",level:"beginner",words:95,qs:3,desc:"يرى الطفل القمر من نافذته ويسأل والدته عنه."},
+  {id:3,emoji:"🌊",title:"الصياد الماهر",level:"medium",words:210,qs:5,desc:"صياد قديم يخرج كل صباح إلى البحر بحثاً عن الرزق."},
+  {id:4,emoji:"🌳",title:"شجرة الزيتون",level:"medium",words:185,qs:5,desc:"جدة تحكي لحفيدتها قصة شجرة الزيتون العجوز في القرية."},
+  {id:5,emoji:"🦅",title:"النسر والجبال",level:"advanced",words:380,qs:7,desc:"رحلة نسر صغير يبحث عن طريقه في السماء الواسعة."},
+  {id:6,emoji:"📚",title:"مكتبة الجد",level:"advanced",words:420,qs:8,desc:"يكتشف يوسف مكتبة جده القديمة ويقع في حب القراءة."},
+  {id:7,emoji:"🐝",title:"النحلة النشيطة",level:"beginner",words:80,qs:3,desc:"نحلة صغيرة تجمع الرحيق وتتعلم أهمية العمل الجماعي."},
+  {id:8,emoji:"⭐",title:"نجوم السماء",level:"medium",words:160,qs:4,desc:"يحدق أحمد في السماء ويتعلم أسماء النجوم من أبيه."},
+  {id:9,emoji:"🌺",title:"حديقة الأمل",level:"advanced",words:350,qs:6,desc:"فتاة تزرع حديقة في حي فقير وتحوّله إلى مكان جميل."},
+];
+
+const TEXTS = {
+  1:`كان في الغابة أسدٌ كبيرٌ قوي. ذات يوم، كان الأسد نائماً تحت شجرة كبيرة. مرّ فأرٌ صغيرٌ بالقرب منه. استيقظ الأسد وأمسك الفأر بين يديه.\n\nقال الفأر: "أرجوك أطلق سراحي يا أسيد الغابة، وسأساعدك يوماً ما." ضحك الأسد وأطلقه.\n\nبعد أيام، وقع الأسد في شبكة الصيادين. جاء الفأر ونخت الحبال بأسنانه حتى حرّر الأسد.\n\nقال الأسد: "شكراً يا صديقي الصغير، لقد تعلمت أن المعروف لا يُنسى."`,
+};
+
+const QUESTIONS = {
+  1:[
+    {q:"أين كان الأسد نائماً؟",opts:["في الكهف","تحت شجرة","على الجبل","في النهر"],ans:1},
+    {q:"ماذا وعد الفأر الأسد؟",opts:["أن يحضر له طعاماً","أن يساعده يوماً ما","أن يغني له","أن يحرسه"],ans:1},
+    {q:"كيف وقع الأسد في المشكلة؟",opts:["سقط في النهر","وقع في شبكة الصيادين","ضاع في الغابة","جرح رجله"],ans:1},
+    {q:"ما الدرس المستفاد من القصة؟",opts:["الكبير دائماً يساعد الصغير","المعروف لا يُنسى","الأسد أقوى الحيوانات","الفأر ماكر"],ans:1},
+  ],
+};
+
+const STUDENTS=[
+  {name:"فاطمة الزهراء",grade:"الثاني",stories:14,score:88,status:"ممتاز"},
+  {name:"عبدالله محمد",grade:"الثاني",stories:9,score:72,status:"جيد"},
+  {name:"نور السلام",grade:"الثالث",stories:18,score:95,status:"ممتاز"},
+  {name:"يوسف خالد",grade:"الأول",stories:5,score:55,status:"يحتاج دعم"},
+  {name:"ريم علي",grade:"الثالث",stories:16,score:82,status:"جيد جداً"},
+  {name:"طارق أحمد",grade:"الأول",stories:3,score:40,status:"يحتاج دعم"},
+];
+
+const LEVEL_LABELS={beginner:"مبتدئ",medium:"متوسط",advanced:"متقدم"};
+
+// ── STATE ────────────────────────────────────────────────────
+let state={
+  tab:"stories", level:"all",
+  loggedIn:false, userRole:null, username:null,
+  storyId:null, answers:{}, submitted:false,
+  authMode:"login", authRole:"student"
+};
+
+// ── RENDER ───────────────────────────────────────────────────
+function render(){
+  // hero
+  document.getElementById("hero-section").style.display =
+    (state.tab==="stories" && !state.storyId)?"block":"none";
+
+  // pages
+  ["stories","reader","dashboard"].forEach(p=>{
+    document.getElementById("page-"+p).classList.toggle("active", state.tab===p || (state.tab==="stories" && p==="reader" && state.storyId) || (state.tab==="stories" && p==="stories" && !state.storyId));
+  });
+  document.getElementById("page-stories").classList.toggle("active", state.tab==="stories" && !state.storyId);
+  document.getElementById("page-reader").classList.toggle("active", state.tab==="stories" && !!state.storyId);
+  document.getElementById("page-dashboard").classList.toggle("active", state.tab==="dashboard");
+
+  // nav
+  document.getElementById("nav-stories").classList.toggle("active", state.tab==="stories");
+  document.getElementById("nav-dashboard").style.display = (state.loggedIn && state.userRole==="teacher")?"inline-block":"none";
+  document.getElementById("nav-dashboard").classList.toggle("active", state.tab==="dashboard");
+  document.getElementById("tab-dashboard").style.display = (state.loggedIn && state.userRole==="teacher")?"inline-block":"none";
+
+  // auth btn
+  const authBtn=document.getElementById("auth-btn");
+  const userInfo=document.getElementById("user-info");
+  if(state.loggedIn){
+    authBtn.textContent="خروج";
+    authBtn.onclick=logout;
+    userInfo.style.display="flex";
+    userInfo.textContent="👤 "+state.username;
+  } else {
+    authBtn.textContent="دخول";
+    authBtn.onclick=()=>openModal();
+    userInfo.style.display="none";
+  }
+
+  renderStories();
+  if(state.storyId) renderReader();
+  if(state.tab==="dashboard") renderDashboard();
+}
+
+function renderStories(){
+  const grid=document.getElementById("stories-grid");
+  const filtered=STORIES.filter(s=>state.level==="all"||s.level===state.level);
+  grid.innerHTML=filtered.map(s=>`
+    <div class="story-card" onclick="openStory(${s.id})">
+      <div class="story-thumb ${s.level}">
+        <span>${s.emoji}</span>
+        <span class="story-badge ${s.level}">${LEVEL_LABELS[s.level]}</span>
+      </div>
+      <div class="story-body">
+        <div class="story-title">${s.title}</div>
+        <div class="story-desc">${s.desc}</div>
+        <div class="story-meta">
+          <span class="story-words">📝 ${s.words} كلمة</span>
+          <span class="story-qs">❓ ${s.qs} أسئلة</span>
+        </div>
+        <button class="read-btn">اقرأ القصة ←</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderReader(){
+  const s=STORIES.find(x=>x.id===state.storyId);
+  if(!s) return;
+  document.getElementById("reader-title").textContent=s.emoji+" "+s.title;
+  document.getElementById("reader-text").innerHTML=
+    (TEXTS[s.id]||`هذه قصة "${s.title}". القصة مناسبة لمستوى ${LEVEL_LABELS[s.level]} وتحتوي على ${s.words} كلمة.`).replace(/\n/g,"<br/><br/>");
+
+  const qs=QUESTIONS[s.id];
+  const sec=document.getElementById("quiz-section");
+  if(!qs){sec.innerHTML="";return;}
+
+  let html=`<div class="qs-title">💡 أسئلة الفهم والاستيعاب</div>`;
+  qs.forEach((q,qi)=>{
+    html+=`<div class="q-card"><div class="q-text">${qi+1}. ${q.q}</div><div class="options">`;
+    q.opts.forEach((opt,oi)=>{
+      let cls="opt";
+      if(state.submitted){
+        if(oi===q.ans) cls+=" correct";
+        else if(state.answers[qi]===oi) cls+=" wrong";
+      } else if(state.answers[qi]===oi) cls+=" selected";
+      html+=`<button class="${cls}" onclick="selectOpt(${qi},${oi})">${opt}</button>`;
+    });
+    html+="</div></div>";
+  });
+
+  if(!state.submitted){
+    html+=`<button class="submit-btn" onclick="submitQuiz()">✅ إرسال الإجابات</button>`;
+  } else {
+    const correct=qs.filter((_,qi)=>state.answers[qi]===qs[qi].ans).length;
+    const msg=correct===qs.length?"🎉 ممتاز! أجبت على جميع الأسئلة!":correct>=qs.length/2?"👍 جيد! استمر في التحسن.":"💪 حاول مرة أخرى!";
+    html+=`<div class="result-box"><div class="result-score">${correct} / ${qs.length}</div><div class="result-msg">${msg}</div></div>`;
+  }
+  sec.innerHTML=html;
+}
+
+function renderDashboard(){
+  const el=document.getElementById("dash-content");
+  if(!state.loggedIn||state.userRole!=="teacher"){
+    el.innerHTML=`<div class="locked"><div class="locked-icon">🔒</div><div class="locked-title">هذه الصفحة للمعلمين فقط</div><div class="locked-sub">يرجى تسجيل الدخول كمعلم.</div><button class="btn-primary" onclick="openModal('teacher')">دخول المعلم</button></div>`;
+    return;
+  }
+  const rows=STUDENTS.map(s=>{
+    const cls=s.score>=80?"":s.score>=60?"mid":"low";
+    const color=s.status==="يحتاج دعم"?"var(--rose)":s.status==="ممتاز"?"var(--teal)":"var(--gold)";
+    return `<div class="t-row">
+      <span style="font-weight:700">👤 ${s.name}</span>
+      <span>${s.grade}</span>
+      <span>${s.stories} قصة</span>
+      <div><div style="font-size:.75rem;color:#6b5a3a">${s.score}%</div><div class="prog-bar"><div class="prog-fill ${cls}" style="width:${s.score}%"></div></div></div>
+      <span style="color:${color};font-weight:700;font-size:.8rem">${s.status}</span>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`
+    <div class="section-title">📊 لوحة متابعة الطلاب</div>
+    <div class="dash-grid">
+      <div class="dash-card"><div class="dash-icon">👨‍🎓</div><div class="dash-num">6</div><div class="dash-label">إجمالي الطلاب</div></div>
+      <div class="dash-card gold"><div class="dash-icon">📖</div><div class="dash-num">65</div><div class="dash-label">قصص قُرئت هذا الأسبوع</div></div>
+      <div class="dash-card rose"><div class="dash-icon">⚠️</div><div class="dash-num">2</div><div class="dash-label">يحتاجون دعماً</div></div>
+      <div class="dash-card purple"><div class="dash-icon">⭐</div><div class="dash-num">76%</div><div class="dash-label">متوسط الدرجات</div></div>
+    </div>
+    <div class="section-title" style="margin-top:1.5rem">📋 تفاصيل الطلاب</div>
+    <div class="students-table">
+      <div class="t-head"><span>اسم الطالب</span><span>الصف</span><span>القصص</span><span>التقدم</span><span>الحالة</span></div>
+      ${rows}
+    </div>
+    <button class="dl-btn" onclick="downloadReport()">⬇️ تنزيل تقرير Excel</button>
+  `;
+}
+
+// ── ACTIONS ──────────────────────────────────────────────────
+function showTab(t){
+  state.tab=t;
+  if(t!=="stories") state.storyId=null;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  render();
+}
+
+function filterLevel(lv,btn){
+  state.level=lv;
+  document.querySelectorAll(".level-chip").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderStories();
+}
+
+function openStory(id){
+  state.storyId=id; state.answers={}; state.submitted=false;
+  state.tab="stories";
+  render();
+  window.scrollTo(0,0);
+}
+
+function selectOpt(qi,oi){
+  if(state.submitted) return;
+  state.answers[qi]=oi;
+  renderReader();
+}
+
+function submitQuiz(){
+  state.submitted=true;
+  renderReader();
+}
+
+function logout(){
+  state.loggedIn=false; state.userRole=null; state.username=null;
+  state.tab="stories";
+  render();
+}
+
+function downloadReport(){
+  // Build CSV
+  let csv="\uFEFFاسم الطالب,الصف,القصص المقروءة,الدرجة,الحالة\n";
+  STUDENTS.forEach(s=>{ csv+=`${s.name},${s.grade},${s.stories},${s.score}%,${s.status}\n`; });
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="تقرير_الطلاب.csv"; a.click();
+}
+
+// ── AUTH MODAL ───────────────────────────────────────────────
+function openModal(role){
+  if(role) setRole(role);
+  document.getElementById("overlay").style.display="flex";
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById("overlay"))
+    document.getElementById("overlay").style.display="none";
+}
+function setMode(m){
+  state.authMode=m;
+  document.getElementById("atab-login").classList.toggle("active",m==="login");
+  document.getElementById("atab-register").classList.toggle("active",m==="register");
+  document.getElementById("modal-title").textContent=m==="login"?"أهلاً بعودتك 👋":"حساب جديد ✨";
+  document.getElementById("modal-sub").textContent=m==="login"?"سجّل دخولك للمتابعة":"أنشئ حسابك في دقيقة واحدة";
+  document.getElementById("submit-btn").textContent=m==="login"?"دخول ←":"إنشاء الحساب ←";
+  document.getElementById("auth-switch").innerHTML=m==="login"
+    ?`ليس لديك حساب؟ <button onclick="setMode('register')">أنشئ حساباً</button>`
+    :`لديك حساب بالفعل؟ <button onclick="setMode('login')">سجّل دخولك</button>`;
+  const reg=m==="register";
+  document.getElementById("field-confirm").style.display=reg?"block":"none";
+  document.getElementById("field-email").style.display=reg?"block":"none";
+  document.getElementById("field-code").style.display=(reg&&state.authRole==="student")?"block":"none";
+  clearAllErrors();
+}
+function setRole(r){
+  state.authRole=r;
+  ["student","teacher","admin"].forEach(x=>{
+    document.getElementById("role-"+x).classList.toggle("active",x===r);
+  });
+  document.getElementById("field-code").style.display=
+    (state.authMode==="register"&&r==="student")?"block":"none";
+}
+function togglePass(id,btn){
+  const inp=document.getElementById(id);
+  const show=inp.type==="password";
+  inp.type=show?"text":"password";
+  btn.textContent=show?"🙈":"👁";
+}
+function checkConfirm(){
+  const p=document.getElementById("f-password").value;
+  const c=document.getElementById("f-confirm").value;
+  const ok=document.getElementById("ok-confirm");
+  const err=document.getElementById("err-confirm");
+  if(c&&c===p){ok.style.display="block";err.textContent="";}
+  else{ok.style.display="none";}
+}
+function clearErr(f){document.getElementById("err-"+f).textContent="";}
+function clearAllErrors(){["username","password","confirm","code","email"].forEach(f=>{
+  const e=document.getElementById("err-"+f); if(e) e.textContent="";
+});}
+function showErr(f,msg){document.getElementById("err-"+f).textContent=msg;}
+
+function handleSubmit(){
+  clearAllErrors();
+  const username=document.getElementById("f-username").value.trim();
+  const password=document.getElementById("f-password").value;
+  let ok=true;
+  if(!username){showErr("username","اسم المستخدم مطلوب");ok=false;}
+  else if(username.length<3){showErr("username","٣ أحرف على الأقل");ok=false;}
+  if(!password){showErr("password","كلمة السر مطلوبة");ok=false;}
+  else if(password.length<6){showErr("password","٦ أحرف على الأقل");ok=false;}
+  if(state.authMode==="register"){
+    const confirm=document.getElementById("f-confirm").value;
+    if(password!==confirm){showErr("confirm","كلمتا السر غير متطابقتين");ok=false;}
+    if(state.authRole==="student"){
+      const code=document.getElementById("f-code").value.trim();
+      if(!code){showErr("code","كود الفصل مطلوب");ok=false;}
+    }
+    const email=document.getElementById("f-email").value.trim();
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("email","بريد إلكتروني غير صحيح");ok=false;}
+  }
+  if(!ok) return;
+  // success
+  state.loggedIn=true; state.userRole=state.authRole; state.username=username;
+  document.getElementById("overlay").style.display="none";
+  if(state.authRole==="teacher") state.tab="dashboard";
+  render();
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+setMode("login");
+render();
+</script>
+</body>
+</html>
